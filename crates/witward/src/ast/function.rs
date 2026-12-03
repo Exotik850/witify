@@ -309,3 +309,83 @@ pub enum TypeDefinition {
     TypeAlias(TypeAliasDecl),
 }
 
+/// One name imported by a `use` statement, optionally renamed.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct UseName {
+    /// Original name.
+    pub name: Ident,
+    /// Optional `as name` rename.
+    pub rename: Option<UseRename>,
+}
+
+/// The `as name` part of a `use` item.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct UseRename {
+    #[parse(punct(Kw<TokAs>))]
+    _as: (),
+    /// New local name.
+    pub name: Ident,
+}
+
+/// A `use interface.{a, b as c};` item.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct UseItem {
+    #[parse(punct(Kw<TokUse>))]
+    _keyword: (),
+    /// The interface being used.
+    pub path: UsePath,
+    #[parse(punct(Dot))]
+    _dot: (),
+    #[parse(punct(LBrace))]
+    _open: (),
+    #[parse(separated0(Comma))]
+    pub names: Vec<UseName>,
+    #[parse(punct(RBrace))]
+    _close: (),
+    #[parse(punct(Semi))]
+    _semi: (),
+}
+
+/// The kind of an interface item.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub enum InterfaceItemKind {
+    /// A `use` item.
+    Use(UseItem),
+    /// A type definition.
+    Type(TypeDefinition),
+    /// A function item.
+    Function(Function),
+}
+
+/// A single item inside an interface.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct InterfaceItem {
+    /// Feature gates attached to this item.
+    pub gates: Vec<FeatureGate>,
+    /// Optional external id.
+    pub external_id: Option<ExternalIdAttribute>,
+    /// The item itself.
+    pub kind: InterfaceItemKind,
+}
+
+/// An `interface name { ... }` definition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct Interface {
+    /// Feature gates attached to the interface.
+    pub gates: Vec<FeatureGate>,
+    #[parse(punct(Kw<TokInterface>))]
+    _keyword: (),
+    /// Interface name.
+    pub name: Ident,
+    #[parse(punct(LBrace))]
+    _open: (),
+    pub items: Vec<InterfaceItem>,
+    #[parse(punct(RBrace))]
+    _close: (),
+}
