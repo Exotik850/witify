@@ -148,3 +148,111 @@ impl std::fmt::Display for Version {
 /// `/`-separated parts.  For an unqualified name the first vector contains the
 /// name and the second is empty.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Path {
+    /// Identifiers separated by `:`.
+    pub segments: Vec<Ident>,
+    /// Identifiers separated by `/`.
+    pub items: Vec<Ident>,
+    /// Optional `@version` suffix.
+    pub version: Option<Version>,
+}
+
+impl Path {
+    /// Returns whether this path contains a package qualifier.
+    #[must_use]
+    pub fn is_qualified(&self) -> bool {
+        self.segments.len() > 1 || !self.items.is_empty()
+    }
+
+    /// Returns the final identifier in the path.
+    #[must_use]
+    pub fn name(&self) -> Option<&Ident> {
+        self.items.last().or_else(|| self.segments.last())
+    }
+
+    /// Iterates over all identifiers in source order.
+    pub fn identifiers(&self) -> impl Iterator<Item = &Ident> {
+        self.segments.iter().chain(self.items.iter())
+    }
+}
+
+impl std::fmt::Display for Path {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut first = true;
+        for segment in &self.segments {
+            if !first {
+                f.write_str(":")?;
+            }
+            first = false;
+            write!(f, "{segment}")?;
+        }
+        for item in &self.items {
+            f.write_str("/")?;
+            write!(f, "{item}")?;
+        }
+        if let Some(version) = &self.version {
+            write!(f, "@{version}")?;
+        }
+        Ok(())
+    }
+}
+
+/// Alias used by package declarations.
+pub type PackageName = Path;
+/// Alias used by `use`, `import`, `export`, and `include` statements.
+pub type UsePath = Path;
+
+impl<'a, I> Parse<'a, I> for Path
+where
+    I: ParseOffsetInput<'a>,
+{
+    fn parse_with_context(input: I, context: &mut ParseOffsetContext) -> ParseResult<(Self, I)> {
+        let (first, mut rest) = Ident::parse_with_context(input, context)?;
+
+        let mut segments = vec![first];
+
+        loop {
+            match Ws::<Colon>::parse_with_context(rest, context) {
+                Ok((_, after_colon)) => {
+                    let (segment, next) = Ident::parse_with_context(after_colon, context)?;
+                    segments.push(segment);
+                    rest = next;
+                }
+                Err(error) if error.is_fatal() => return Err(error),
+                Err(_) => break,
+            }
+        }
+
+        let mut items = Vec::new();
+
+        loop {
+            match Ws::<Slash>::parse_with_context(rest, context) {
+                Ok((_, after_slash)) => {
+                    let (item, next) = Ident::parse_with_context(after_slash, context)?;
+                    items.push(item);
+                    rest = next;
+                }
+                Err(error) if error.is_fatal() => return Err(error),
+                Err(_) => break,
+            }
+        }
+
+        let (version, rest) = match Ws::<At>::parse_with_context(rest, context) {
+            Ok((_, after_at)) => {
+                let (version, rest) = Version::parse_with_context(after_at, context)?;
+                (Some(version), rest)
+            }
+            Err(error) if error.is_fatal() => return Err(error),
+            Err(_) => (None, rest),
+        };
+
+        Ok((
+            Self {
+                segments,
+                items,
+                version,
+            },
+            rest,
+        ))
+    }
+}
