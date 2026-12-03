@@ -161,3 +161,82 @@ where
 /// The `as` rename inside an `include ... with { ... }`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
 #[parse(ws_all)]
+pub struct IncludeRename {
+    /// Existing plain name.
+    pub from: Ident,
+    #[parse(punct(Kw<TokAs>))]
+    _as: (),
+    /// New plain name.
+    pub to: Ident,
+}
+
+/// The `with { ... }` clause of an `include`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct IncludeWith {
+    #[parse(punct(Kw<TokWith>))]
+    _keyword: (),
+    #[parse(punct(LBrace))]
+    _open: (),
+    #[parse(separated0(Comma))]
+    pub renames: Vec<IncludeRename>,
+    #[parse(punct(RBrace))]
+    _close: (),
+}
+
+/// An `include path;` or `include path with { ... };` item.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct Include {
+    #[parse(punct(Kw<TokInclude>))]
+    _keyword: (),
+    /// Included world.
+    pub path: UsePath,
+    /// Optional rename clause.
+    pub with: Option<IncludeWith>,
+    #[parse(punct(Semi))]
+    _semi: (),
+}
+
+/// The kind of a world item.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub enum WorldItemKind {
+    /// `include ...;`
+    Include(Include),
+    /// `import ...;` or `export ...;`
+    ImportExport(ImportExport),
+    /// `use ...;`
+    Use(UseItem),
+    /// A type definition.
+    Type(TypeDefinition),
+}
+
+/// A single item inside a world.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct WorldItem {
+    /// Feature gates attached to this item.
+    pub gates: Vec<FeatureGate>,
+    /// Optional external id (applies to imports and exports).
+    pub external_id: Option<ExternalIdAttribute>,
+    /// The item itself.
+    pub kind: WorldItemKind,
+}
+
+/// A `world name { ... }` definition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct World {
+    /// Feature gates attached to the world.
+    pub gates: Vec<FeatureGate>,
+    #[parse(punct(Kw<TokWorld>))]
+    _keyword: (),
+    /// World name.
+    pub name: Ident,
+    #[parse(punct(LBrace))]
+    _open: (),
+    pub items: Vec<WorldItem>,
+    #[parse(punct(RBrace))]
+    _close: (),
+}
