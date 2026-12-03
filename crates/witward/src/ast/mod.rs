@@ -8,6 +8,11 @@
 //! has meaningful syntax (for example whether an identifier was escaped with
 //! `%`, or whether a list carries a fixed length), while punctuation is
 //! represented by private parser markers.
+//!
+//! With the `serde` feature enabled, every AST type implements
+//! `serde::Serialize` and `serde::Deserialize`.  Parser markers are skipped in
+//! that representation, so serializing an AST yields only the data that was
+//! parsed rather than the punctuation that happened to be consumed.
 
 #![allow(clippy::manual_non_exhaustive)]
 

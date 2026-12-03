@@ -4,6 +4,7 @@ use super::*;
 
 /// A semantic version.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Version {
     /// Major version component.
     pub major: u64,
@@ -69,13 +70,11 @@ where
 
         identifiers.push(identifier.into_owned());
 
-        match rest.strip_prefix(".")? {
-            Some(after_dot) => cursor = after_dot,
-            None => {
-                cursor = rest;
-                break;
-            }
-        }
+        let Some(after_dot) = rest.strip_prefix(".")? else {
+            cursor = rest;
+            break;
+        };
+        cursor = after_dot
     }
 
     Ok((identifiers.join("."), cursor))
@@ -148,6 +147,7 @@ impl std::fmt::Display for Version {
 /// `/`-separated parts.  For an unqualified name the first vector contains the
 /// name and the second is empty.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Path {
     /// Identifiers separated by `:`.
     pub segments: Vec<Ident>,
