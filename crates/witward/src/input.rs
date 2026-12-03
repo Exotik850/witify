@@ -185,7 +185,7 @@ impl<'a> ParseOffsetInput<'a> for WitInput<'a> {
     }
 }
 
-impl<'a> std::ops::Deref for WitInput<'a> {
+impl std::ops::Deref for WitInput<'_> {
     type Target = str;
 
     fn deref(&self) -> &Self::Target {
