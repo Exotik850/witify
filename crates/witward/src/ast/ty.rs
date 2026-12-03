@@ -4,6 +4,7 @@ use super::*;
 
 /// The primitive (bulk) types in WIT.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum PrimitiveType {
     /// `u8`
     U8,
@@ -35,6 +36,7 @@ pub enum PrimitiveType {
 
 /// A key type accepted by `map<K, V>`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum MapKey {
     /// `u8`
     U8,
@@ -62,6 +64,7 @@ pub enum MapKey {
 
 /// A WIT type expression.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Type {
     /// A primitive type.
     Primitive(PrimitiveType),

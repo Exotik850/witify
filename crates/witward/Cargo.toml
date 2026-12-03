@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+serde = { version = "1.0", features = ["derive"], optional = true }
 stable-pattern = { version = "0.1", default-features = false }
 typeward = { version = "0.4.2", path = "../../../typeward" }
 
@@ -13,4 +14,8 @@ serde_json = "1.0"
 
 [[test]]
 name = "ui"
+required-features = ["serde"]
 harness = false
+
+[features]
+serde = ["dep:serde"]

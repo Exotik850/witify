@@ -4,39 +4,48 @@ use super::*;
 
 /// An inline interface written directly in a world `import` or `export`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct InlineInterface {
     #[parse(punct(Kw<TokInterface>))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _keyword: (),
     #[parse(punct(LBrace))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _open: (),
     pub items: Vec<InterfaceItem>,
     #[parse(punct(RBrace))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _close: (),
 }
 
 /// A function `extern-type`, including its terminating semicolon.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct FunctionExtern {
     /// Function signature.
     pub ty: FunctionType,
     #[parse(punct(Semi))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _semi: (),
 }
 
 /// A use-path `extern-type`, including its terminating semicolon.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct PathExtern {
     /// Interface path.
     pub path: UsePath,
     #[parse(punct(Semi))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _semi: (),
 }
 
 /// The type of an `import`/`export` item.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub enum ExternType {
     /// A bare function.
@@ -49,11 +58,13 @@ pub enum ExternType {
 
 /// An `import name: extern-type` or `export name: extern-type` item.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct NamedImportExport {
     /// Plain name.
     pub name: Ident,
     #[parse(punct(Colon))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _colon: (),
     /// The imported/exported item type.
     pub ty: ExternType,
@@ -61,16 +72,26 @@ pub struct NamedImportExport {
 
 /// Whether a world member is imported or exported.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub enum Direction {
     /// `import`
-    Import(#[parse(punct(Kw<TokImport>))] ()),
+    Import(
+        #[parse(punct(Kw<TokImport>))]
+        #[cfg_attr(feature = "serde", serde(skip))]
+        (),
+    ),
     /// `export`
-    Export(#[parse(punct(Kw<TokExport>))] ()),
+    Export(
+        #[parse(punct(Kw<TokExport>))]
+        #[cfg_attr(feature = "serde", serde(skip))]
+        (),
+    ),
 }
 
 /// The body of a world `import` or `export`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum ImportExportItem {
     /// `name: extern-type`
     Named(NamedImportExport),
@@ -80,6 +101,7 @@ pub enum ImportExportItem {
 
 /// A world `import` or `export`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct ImportExport {
     /// Import or export.
     pub direction: Direction,
@@ -160,11 +182,13 @@ where
 
 /// The `as` rename inside an `include ... with { ... }`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct IncludeRename {
     /// Existing plain name.
     pub from: Ident,
     #[parse(punct(Kw<TokAs>))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _as: (),
     /// New plain name.
     pub to: Ident,
@@ -172,34 +196,42 @@ pub struct IncludeRename {
 
 /// The `with { ... }` clause of an `include`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct IncludeWith {
     #[parse(punct(Kw<TokWith>))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _keyword: (),
     #[parse(punct(LBrace))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _open: (),
     #[parse(separated0(Comma))]
     pub renames: Vec<IncludeRename>,
     #[parse(punct(RBrace))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _close: (),
 }
 
 /// An `include path;` or `include path with { ... };` item.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct Include {
     #[parse(punct(Kw<TokInclude>))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _keyword: (),
     /// Included world.
     pub path: UsePath,
     /// Optional rename clause.
     pub with: Option<IncludeWith>,
     #[parse(punct(Semi))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _semi: (),
 }
 
 /// The kind of a world item.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub enum WorldItemKind {
     /// `include ...;`
@@ -214,6 +246,7 @@ pub enum WorldItemKind {
 
 /// A single item inside a world.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct WorldItem {
     /// Feature gates attached to this item.
@@ -226,17 +259,21 @@ pub struct WorldItem {
 
 /// A `world name { ... }` definition.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[parse(ws_all)]
 pub struct World {
     /// Feature gates attached to the world.
     pub gates: Vec<FeatureGate>,
     #[parse(punct(Kw<TokWorld>))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _keyword: (),
     /// World name.
     pub name: Ident,
     #[parse(punct(LBrace))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _open: (),
     pub items: Vec<WorldItem>,
     #[parse(punct(RBrace))]
+    #[cfg_attr(feature = "serde", serde(skip))]
     _close: (),
 }

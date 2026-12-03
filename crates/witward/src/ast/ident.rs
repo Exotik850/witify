@@ -7,6 +7,7 @@ use super::*;
 /// WIT identifiers are kebab-case labels.  The `%` prefix may be used to write
 /// a label that would otherwise be a reserved keyword.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Ident {
     /// The identifier text without the optional `%` escape marker.
     pub name: String,
@@ -200,6 +201,8 @@ where
 
 /// A WIT string literal, decoded to its textual value.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(transparent))]
 pub struct StringLiteral {
     /// The decoded string value.
     pub value: String,
