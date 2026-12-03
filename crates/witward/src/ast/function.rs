@@ -100,3 +100,101 @@ pub struct TypeAliasDecl {
     _semi: (),
 }
 
+/// A field in a `record`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct RecordField {
+    /// Field name.
+    pub name: Ident,
+    #[parse(punct(Colon))]
+    _colon: (),
+    /// Field type.
+    pub ty: Type,
+}
+
+/// A `record` definition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct RecordDecl {
+    #[parse(punct(Kw<TokRecord>))]
+    _keyword: (),
+    /// Record name.
+    pub name: Ident,
+    #[parse(punct(LBrace))]
+    _open: (),
+    #[parse(separated0(Comma))]
+    pub fields: Vec<RecordField>,
+    #[parse(punct(RBrace))]
+    _close: (),
+}
+
+/// The optional payload of a `variant` case.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct VariantPayload {
+    #[parse(punct(LParen))]
+    _open: (),
+    /// Payload type.
+    pub ty: Type,
+    #[parse(punct(RParen))]
+    _close: (),
+}
+
+/// A single case in a `variant`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct VariantCase {
+    /// Case name.
+    pub name: Ident,
+    /// Optional payload.
+    pub payload: Option<VariantPayload>,
+}
+
+/// A `variant` definition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct VariantDecl {
+    #[parse(punct(Kw<TokVariant>))]
+    _keyword: (),
+    /// Variant name.
+    pub name: Ident,
+    #[parse(punct(LBrace))]
+    _open: (),
+    #[parse(separated0(Comma))]
+    pub cases: Vec<VariantCase>,
+    #[parse(punct(RBrace))]
+    _close: (),
+}
+
+/// A `flags` definition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct FlagsDecl {
+    #[parse(punct(Kw<TokFlags>))]
+    _keyword: (),
+    /// Flags name.
+    pub name: Ident,
+    #[parse(punct(LBrace))]
+    _open: (),
+    #[parse(separated0(Comma))]
+    pub flags: Vec<Ident>,
+    #[parse(punct(RBrace))]
+    _close: (),
+}
+
+/// An `enum` definition.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Parse)]
+#[parse(ws_all)]
+pub struct EnumDecl {
+    #[parse(punct(Kw<TokEnum>))]
+    _keyword: (),
+    /// Enum name.
+    pub name: Ident,
+    #[parse(punct(LBrace))]
+    _open: (),
+    #[parse(separated0(Comma))]
+    pub cases: Vec<Ident>,
+    #[parse(punct(RBrace))]
+    _close: (),
+}
+
